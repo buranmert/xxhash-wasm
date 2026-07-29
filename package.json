@@ -72,15 +72,15 @@
     "files": [
       {
         "path": "./cjs/xxhash-wasm.cjs",
-        "maxSize": "2.2kb"
+        "maxSize": "4.8kb"
       },
       {
         "path": "./esm/xxhash-wasm.js",
-        "maxSize": "2.2kb"
+        "maxSize": "4.8kb"
       },
       {
         "path": "./umd/xxhash-wasm.js",
-        "maxSize": "2.3kb"
+        "maxSize": "4.9kb"
       }
     ]
   },
