@@ -26,6 +26,7 @@ setup needed.
 * [API](#api)
   * [h32](#h32)
   * [h64](#h64)
+  * [h128](#h128)
   * [Streaming](#streaming)
 * [Comparison to xxhashjs](#comparison-to-xxhashjs)
   * [Benchmarks](#benchmarks)
@@ -99,6 +100,11 @@ xxhash().then(hasher => {
   hasher.h64(input); // 5776724552493396044n (BigInt)
   // For convenience, get hash as string of its zero-padded hex representation
   hasher.h64ToString(input); // "502b0c5fc4a5704c"
+
+  // 128-bit version (XXH3)
+  hasher.h128(input); // 136356260767624426710065815630820663934n (BigInt)
+  // For convenience, get hash as string of its zero-padded hex representation
+  hasher.h128ToString(input); // "669542b4d3c3f2ec55542a82ed53e27e"
 });
 ```
 
@@ -106,13 +112,15 @@ Or with `async`/`await` and destructuring:
 
 ```javascript
 // Creates the WebAssembly instance.
-const { h32, h64 } = await xxhash();
+const { h32, h64, h128 } = await xxhash();
 
 const input = "The string that is being hashed";
 // 32-bit version
 h32(input); // 3998627172 (decimal representation)
 // 64-bit version
 h64(input); // 5776724552493396044n (BigInt)
+// 128-bit version
+h128(input); // 136356260767624426710065815630820663934n (BigInt)
 ```
 
 ### Streaming Example
@@ -121,7 +129,7 @@ h64(input); // 5776724552493396044n (BigInt)
 consumption when hashing large amounts of data:
 
 ```javascript
-const { create32, create64 } = await xxhash();
+const { create32, create64, create128 } = await xxhash();
 
 // 32-bit version
 create32()
@@ -136,6 +144,13 @@ create64()
   // update accepts either a string or Uint8Array
   .update(Uint8Array.from([1, 2, 3]))
   .digest(); // 883044157688673477n
+
+// 128-bit version
+create128()
+  .update("some data")
+  // update accepts either a string or Uint8Array
+  .update(Uint8Array.from([1, 2, 3]))
+  .digest(); // 76889607948997863824903659731800621516n
 ```
 
 ### Node
@@ -221,6 +236,10 @@ const {
   h64ToString,
   h64Raw,
   create64,
+  h128,
+  h128ToString,
+  h128Raw,
+  create128,
 } = await xxhash();
 ```
 
@@ -273,6 +292,32 @@ h64Raw(input: Uint8Array, [seed: bigint]): bigint
 
 Same as `h64` but with a `Uint8Array` as input instead of a `string`.
 
+### h128
+
+```typescript
+h128(input: string, [seed: bigint]): bigint
+```
+
+Generate a 128-bit hash of the UTF-8 encoded bytes of `input`, using the
+[XXH3][xxh3] variant of the algorithm (`XXH128`). The optional `seed` is a `u64`
+provided as a [BigInt][bigint-mdn].
+
+Returns a `u128` `bigint` containing the hash value. It is laid out the same way
+as xxHash's canonical representation, so the high 64 bits come first and
+`h128ToString` produces the same hex string as `xxhsum -H2`.
+
+```typescript
+h128ToString(input: string, [seed: bigint]): string
+```
+
+Same as `h128`, but returning a zero-padded hex string.
+
+```typescript
+h128Raw(input: Uint8Array, [seed: bigint]): bigint
+```
+
+Same as `h128` but with a `Uint8Array` as input instead of a `string`.
+
 ### Streaming
 
 ```typescript
@@ -297,6 +342,12 @@ create64([seed: bigint]): XXHash<bigint>
 ```
 
 Create a 64-bit hash for streaming applications.
+
+```typescript
+create128([seed: bigint]): XXHash<bigint>
+```
+
+Create a 128-bit hash for streaming applications.
 
 ## Comparison to [xxhashjs][xxhashjs]
 
@@ -397,5 +448,6 @@ minified versions. *Lower is better*.
 [travis]: https://travis-ci.org/jungomi/xxhash-wasm
 [travis-badge]: https://img.shields.io/travis/jungomi/xxhash-wasm/master.svg?style=flat-square
 [unpkg]: https://unpkg.com/
+[xxh3]: https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md#xxh3-algorithm-overview
 [xxhash]: https://github.com/Cyan4973/xxHash
 [xxhashjs]: https://github.com/pierrec/js-xxhash

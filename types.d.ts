@@ -12,6 +12,10 @@ export type XXHashAPI = {
   h64ToString(input: string, seed?: bigint): string;
   h64Raw(inputBuffer: Uint8Array, seed?: bigint): bigint;
   create64(seed?: bigint): XXHash<bigint>;
+  h128(input: string, seed?: bigint): bigint;
+  h128ToString(input: string, seed?: bigint): string;
+  h128Raw(inputBuffer: Uint8Array, seed?: bigint): bigint;
+  create128(seed?: bigint): XXHash<bigint>;
 };
 
 declare module "xxhash-wasm" {

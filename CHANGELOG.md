@@ -4,6 +4,35 @@ This changelog keeps all release notes in one place and mirrors the release
 notes from the [GitHub releases][github-releases], except for older versions,
 where no GitHub releases had been created.
 
+## Unreleased
+
+### 128-bit hashes
+
+`xxhash-wasm` now implements xxHash's 128-bit variant, `XXH128`, which is part of
+the [XXH3][xxh3] family. The API mirrors the existing 32- and 64-bit ones:
+
+```javascript
+const { h128, h128ToString, h128Raw, create128 } = await xxhash();
+
+h128("The string that is being hashed"); // 136356260767624426710065815630820663934n
+h128ToString("The string that is being hashed"); // "669542b4d3c3f2ec55542a82ed53e27e"
+
+create128()
+  .update("some data")
+  .update(Uint8Array.from([1, 2, 3]))
+  .digest(); // 76889607948997863824903659731800621516n
+```
+
+Hashes are returned as a `bigint` laid out the same way as xxHash's canonical
+representation, high 64 bits first, so `h128ToString` matches `xxhsum -H2`.
+
+Because XXH3 needs a 192 byte secret in the WebAssembly memory, the first 576
+bytes of that memory are now reserved and inputs are written after them. This is
+internal to the module and doesn't change the JavaScript API.
+
+The inlined WebAssembly grows from 3.0kB to 6.2kB, which takes the gzipped
+bundle from roughly 2.2kB to 4.5kB.
+
 ## v1.1.0
 
 ### Cloudflare Workers Support
@@ -188,3 +217,4 @@ Include a CommonJS bundle for Node.js
 
 
 [github-releases]: https://github.com/jungomi/xxhash-wasm/releases
+[xxh3]: https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md#xxh3-algorithm-overview
